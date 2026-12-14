@@ -14,11 +14,17 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.HashMap;
 import java.util.stream.Collectors;
 
 public class DocumentManager {
+    private static final Set<String> QUERY_STOP_WORDS = Set.of(
+            "a", "an", "and", "are", "as", "at", "be", "by", "for", "from", "in", "into", "is",
+            "it", "of", "on", "or", "that", "the", "this", "to", "using", "with", "only", "loaded",
+            "explain", "describe", "what", "how", "why", "please", "course", "notes", "under", "word", "words");
     private final Map<String, List<DocumentChunk>> subjectStore = new HashMap<>();
     private final Map<String, Set<String>> subjectFilesMap = new HashMap<>();
 
@@ -65,9 +71,9 @@ public class DocumentManager {
                     continue;
                 }
 
-                List<String> paragraphs = splitIntoChunks(rawText, 450);
-                for (String para : paragraphs) {
-                    subjectStore.get(subjectId).add(new DocumentChunk(file.getName(), subjectId, para, 0.0));
+                List<String> chunks = splitIntoChunks(rawText);
+                for (String chunk : chunks) {
+                    subjectStore.get(subjectId).add(new DocumentChunk(file.getName(), subjectId, chunk, 0.0));
                     chunksAdded++;
                 }
                 imported.add(file.getName());
@@ -87,12 +93,20 @@ public class DocumentManager {
             Set<String> allowedFiles) {
         List<DocumentChunk> chunks = subjectStore.getOrDefault(subjectId, new ArrayList<>());
         List<DocumentChunk> scored = new ArrayList<>();
+        Map<String, Integer> documentFrequency = new HashMap<>();
+        for (DocumentChunk chunk : chunks) {
+            if (allowedFiles == null || allowedFiles.contains(chunk.getSourceFileName())) {
+                for (String token : tokenize(chunk.getText())) {
+                    documentFrequency.merge(token, 1, Integer::sum);
+                }
+            }
+        }
 
         for (DocumentChunk chunk : chunks) {
             if (allowedFiles != null && !allowedFiles.contains(chunk.getSourceFileName())) {
                 continue;
             }
-            double score = computeKeywordOverlapSimilarity(query, chunk.getText());
+            double score = computeKeywordOverlapSimilarity(query, chunk.getText(), documentFrequency, chunks.size());
             scored.add(new DocumentChunk(chunk.getSourceFileName(), subjectId, chunk.getText(), score));
         }
 
@@ -124,42 +138,43 @@ public class DocumentManager {
         }
     }
 
-    private List<String> splitIntoChunks(String text, int maxChars) {
+    private List<String> splitIntoChunks(String text) {
         List<String> result = new ArrayList<>();
         if (text == null || text.isBlank())
             return result;
         String[] paragraphs = text.split("\\r?\\n\\r?\\n");
         for (String p : paragraphs) {
             String trimmed = p.trim();
-            if (!trimmed.isEmpty()) {
-                result.add(trimmed.length() > maxChars ? trimmed.substring(0, maxChars) : trimmed);
-            }
+            if (trimmed.isEmpty()) continue;
+            result.add(trimmed);
         }
         return result;
     }
 
-    private double computeKeywordOverlapSimilarity(String query, String chunkText) {
+    private double computeKeywordOverlapSimilarity(String query, String chunkText,
+            Map<String, Integer> documentFrequency, int corpusSize) {
         if (query == null || query.isBlank() || chunkText == null || chunkText.isBlank())
             return 0.0;
-        String[] qTokens = query.toLowerCase().replaceAll("[^a-z0-9 ]", "").split("\\s+");
-        Set<String> cTokens = new HashSet<>(
-                List.of(chunkText.toLowerCase().replaceAll("[^a-z0-9 ]", "").split("\\s+")));
-        if (qTokens.length == 0)
-            return 0.0;
-
-        int matches = 0;
-        int validTokens = 0;
-        for (String token : qTokens) {
-            if (token.length() > 2) {
-                validTokens++;
-                if (cTokens.contains(token)) {
-                    matches++;
-                }
-            }
+        Set<String> queryTokens = tokenize(query);
+        Set<String> chunkTokens = tokenize(chunkText);
+        if (queryTokens.isEmpty()) return 0.0;
+        double totalWeight = 0.0;
+        double matchedWeight = 0.0;
+        for (String token : queryTokens) {
+            double weight = 1.0 + Math.log((corpusSize + 1.0) / (documentFrequency.getOrDefault(token, 0) + 1.0));
+            totalWeight += weight;
+            if (chunkTokens.contains(token)) matchedWeight += weight;
         }
-        if (validTokens == 0)
-            return 0.0;
-        return Math.min(1.0, (double) matches / validTokens);
+        return totalWeight == 0.0 ? 0.0 : matchedWeight / totalWeight;
+    }
+
+    private Set<String> tokenize(String text) {
+        Set<String> tokens = new HashSet<>();
+        for (String token : text.toLowerCase(Locale.ROOT).split("[^\\p{L}\\p{N}]+")) {
+            if (!token.isBlank() && !QUERY_STOP_WORDS.contains(token) && !token.chars().allMatch(Character::isDigit))
+                tokens.add(token);
+        }
+        return tokens;
     }
 
     public void deleteSubjectData(String subjectId) {

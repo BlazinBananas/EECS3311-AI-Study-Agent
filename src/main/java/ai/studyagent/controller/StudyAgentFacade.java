@@ -15,6 +15,7 @@ import ai.studyagent.rag.WebSearchTool;
 import ai.studyagent.session.SessionManager;
 import ai.studyagent.session.StudySession;
 import ai.studyagent.session.SubmitAnswerCommand;
+import ai.studyagent.strategy.LLMStrategy;
 
 import java.util.List;
 import java.util.Map;
@@ -28,8 +29,12 @@ public class StudyAgentFacade {
     private final AnalyticsDashboard analyticsDashboard;
 
     public StudyAgentFacade() {
-        this.documentManager = new DocumentManager();
-        this.webSearchTool = new WebSearchTool();
+        this(new DocumentManager(), new WebSearchTool());
+    }
+
+    public StudyAgentFacade(DocumentManager documentManager, WebSearchTool webSearchTool) {
+        this.documentManager = documentManager;
+        this.webSearchTool = webSearchTool;
         this.agentController = new AgentController(documentManager, webSearchTool);
         this.sessionManager = new SessionManager();
         this.analyticsDashboard = new AnalyticsDashboard();
@@ -74,6 +79,18 @@ public class StudyAgentFacade {
 
     public ChatResponse askQuestion(String subjectId, String query, Set<String> selectedSources) throws Exception {
         return agentController.processChatRequest(subjectId, query, selectedSources);
+    }
+
+    public ChatResponse askQuestionWithHistory(String subjectId, String query, List<String> conversationHistory) throws Exception {
+        return agentController.processChatRequest(subjectId, query, null, conversationHistory);
+    }
+
+    public ChatResponse askQuestionForEvaluation(String subjectId, String query, List<String> conversationHistory) throws Exception {
+        return agentController.processChatRequestForEvaluation(subjectId, query, conversationHistory);
+    }
+
+    public void setLLMStrategy(LLMStrategy strategy) {
+        agentController.setActiveStrategy(strategy);
     }
 
     public List<Flashcard> requestFlashcards(String subjectId, int count) throws Exception {

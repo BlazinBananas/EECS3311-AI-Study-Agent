@@ -4,6 +4,7 @@ import ai.studyagent.controller.StudyAgentFacade;
 import ai.studyagent.domain.*;
 import ai.studyagent.factory.FlashcardFactory;
 import ai.studyagent.factory.QuizFactory;
+import ai.studyagent.strategy.LLMStrategy;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -49,6 +50,14 @@ public class FactoryAndRagTest {
 
     @Test
     public void testLocalDirectoryIngestionAndGroundedGeneration() throws Exception {
+        facade.setLLMStrategy(new LLMStrategy() {
+            @Override public String generateResponse(String prompt, List<String> context) {
+                if (prompt.toLowerCase().contains("flashcard"))
+                    return "[{\"term\":\"Observer\",\"definition\":\"A publish-subscribe pattern.\"}]";
+                return "{\"difficulty\":\"Intermediate\",\"questions\":["
+                        + "{\"prompt\":\"What does Observer do?\",\"options\":[\"Notifies dependents\",\"Creates objects\",\"Adapts APIs\",\"Stores state\"],\"correctAnswerIndex\":0}]}";
+            }
+        });
         IngestionResult result = facade.ingestFolder("EECS3311", "sample-course-notes");
         assertFalse(result.getImportedFileNames().isEmpty());
         assertTrue(result.getTotalChunksCreated() > 0);
@@ -63,6 +72,9 @@ public class FactoryAndRagTest {
 
     @Test
     public void testIntelligentGradingRejectsBlankSubmissionAndGradesValidCode() throws Exception {
+        facade.setLLMStrategy((prompt, context) -> prompt.startsWith("Create a concise")
+                ? "Implement the requested Java solution."
+                : "SCORE: 92/100\nThe implementation is complete and satisfies the stated constraints.");
         CodingProblem problem = facade.generateCodingProblem("Java Strategy Pattern");
         assertNotNull(problem);
 

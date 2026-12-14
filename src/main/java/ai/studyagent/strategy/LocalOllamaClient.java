@@ -33,6 +33,12 @@ public class LocalOllamaClient implements LLMStrategy {
 
     @Override
     public String generateResponse(String prompt, List<String> contextChunks) throws Exception {
+        return generateResponse(prompt, contextChunks,
+                "You are a helpful, accurate Computer Science study assistant. Follow formatting instructions strictly.");
+    }
+
+    @Override
+    public String generateResponse(String prompt, List<String> contextChunks, String systemPrompt) throws Exception {
         if (prompt == null || prompt.isBlank()) {
             throw new IllegalArgumentException("Precondition violated: Prompt cannot be empty.");
         }
@@ -46,26 +52,26 @@ public class LocalOllamaClient implements LLMStrategy {
         try {
             // 1. If endpoint is configured for LM Studio (:1234 or /v1/chat/completions), call LM Studio directly
             if (targetEndpoint.contains("1234") || targetEndpoint.contains("/v1/chat/completions")) {
-                return callLMStudioServer(targetEndpoint, fullPrompt);
+                return callLMStudioServer(targetEndpoint, fullPrompt, systemPrompt);
             }
             // 2. Otherwise try the configured Ollama endpoint first; if Ollama is off, auto-check LM Studio on :1234
             try {
-                return callOllamaNativeServer(fullPrompt);
+                return callOllamaNativeServer(fullPrompt, systemPrompt);
             } catch (Exception ollamaEx) {
-                return callLMStudioServer("http://127.0.0.1:1234/v1/chat/completions", fullPrompt);
+                return callLMStudioServer("http://127.0.0.1:1234/v1/chat/completions", fullPrompt, systemPrompt);
             }
         } catch (Exception connectionEx) {
             return buildOfflineFallback(prompt, contextChunks, connectionEx.getMessage());
         }
     }
 
-    private String callLMStudioServer(String endpointUrl, String fullPrompt) throws Exception {
+    private String callLMStudioServer(String endpointUrl, String fullPrompt, String systemPrompt) throws Exception {
         // Auto-resolve the active model ID from LM Studio if available
         String activeModelId = resolveActiveLMStudioModel(this.modelName);
 
         JsonObject systemMsg = new JsonObject();
         systemMsg.addProperty("role", "system");
-        systemMsg.addProperty("content", "You are a helpful, accurate Computer Science study assistant. Follow formatting instructions strictly.");
+        systemMsg.addProperty("content", systemPrompt);
 
         JsonObject userMsg = new JsonObject();
         userMsg.addProperty("role", "user");
@@ -124,10 +130,11 @@ public class LocalOllamaClient implements LLMStrategy {
         return fallbackModel;
     }
 
-    private String callOllamaNativeServer(String fullPrompt) throws Exception {
+    private String callOllamaNativeServer(String fullPrompt, String systemPrompt) throws Exception {
         JsonObject payload = new JsonObject();
         payload.addProperty("model", modelName);
         payload.addProperty("prompt", fullPrompt);
+        payload.addProperty("system", systemPrompt);
         payload.addProperty("stream", false);
 
         HttpRequest request = HttpRequest.newBuilder()

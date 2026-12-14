@@ -11,10 +11,16 @@ public class EngineConfig {
     private String ollamaModel = "llama3.1:8b-instruct-q4_K_M";
     private String openAiApiKey = "";
     private String openAiModel = "gpt-4o-mini";
+    private String openAiBaseUrl = "https://api.openai.com/v1/chat/completions";
+    private String llmProvider = "ollama";
     private boolean permitWebSearch = true;
 
     public EngineConfig() {
         loadFromLocalConfig("config.local.json");
+        setIfPresent("LLM_PROVIDER", value -> llmProvider = value);
+        setIfPresent("OPENAI_BASE_URL", value -> openAiBaseUrl = value);
+        setIfPresent("OPENAI_API_KEY", value -> openAiApiKey = value);
+        setIfPresent("OPENAI_MODEL", value -> openAiModel = value);
     }
 
     public EngineConfig(String ollamaEndpoint, String ollamaModel, String openAiApiKey, String openAiModel, boolean permitWebSearch) {
@@ -54,6 +60,13 @@ public class EngineConfig {
     public String getOllamaModel() { return ollamaModel; }
     public String getOpenAiApiKey() { return openAiApiKey; }
     public String getOpenAiModel() { return openAiModel; }
+    public String getOpenAiBaseUrl() { return openAiBaseUrl; }
+    public String getLlmProvider() { return llmProvider; }
     public boolean isPermitWebSearch() { return permitWebSearch; }
     public void setPermitWebSearch(boolean permitWebSearch) { this.permitWebSearch = permitWebSearch; }
+
+    private static void setIfPresent(String name, java.util.function.Consumer<String> setter) {
+        String value = System.getenv(name);
+        if (value != null && !value.isBlank()) setter.accept(value.trim());
+    }
 }

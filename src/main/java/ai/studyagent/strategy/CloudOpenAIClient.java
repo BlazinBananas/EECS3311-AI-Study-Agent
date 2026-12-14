@@ -12,14 +12,19 @@ import java.time.Duration;
 import java.util.List;
 
 public class CloudOpenAIClient implements LLMStrategy {
-    private static final String OPENAI_URL = "https://api.openai.com/v1/chat/completions";
     private final String apiKey;
     private final String modelName;
+    private final String endpoint;
     private final HttpClient httpClient;
 
     public CloudOpenAIClient(String apiKey, String modelName) {
+        this(apiKey, modelName, "https://api.openai.com/v1/chat/completions");
+    }
+
+    public CloudOpenAIClient(String apiKey, String modelName, String endpoint) {
         this.apiKey = apiKey == null ? "" : apiKey.trim();
         this.modelName = (modelName == null || modelName.isBlank()) ? "gpt-4o-mini" : modelName.trim();
+        this.endpoint = (endpoint == null || endpoint.isBlank()) ? "https://api.openai.com/v1/chat/completions" : endpoint.trim();
         this.httpClient = HttpClient.newBuilder()
                 .connectTimeout(Duration.ofSeconds(10))
                 .build();
@@ -27,6 +32,12 @@ public class CloudOpenAIClient implements LLMStrategy {
 
     @Override
     public String generateResponse(String prompt, List<String> contextChunks) throws Exception {
+        return generateResponse(prompt, contextChunks,
+                "You are an academic study agent. Answer clearly and use the provided context.");
+    }
+
+    @Override
+    public String generateResponse(String prompt, List<String> contextChunks, String systemPrompt) throws Exception {
         if (prompt == null || prompt.isBlank()) {
             throw new IllegalArgumentException("Precondition violated: Prompt cannot be empty.");
         }
@@ -35,11 +46,12 @@ public class CloudOpenAIClient implements LLMStrategy {
                 ? "No local context chunks provided."
                 : String.join("\n---\n", contextChunks);
 
-        if (!apiKey.isBlank() && !apiKey.equals("YOUR_LOCAL_API_KEY_HERE")) {
+        boolean localCompatibleEndpoint = !endpoint.equals("https://api.openai.com/v1/chat/completions");
+        if ((!apiKey.isBlank() && !apiKey.equals("YOUR_LOCAL_API_KEY_HERE")) || localCompatibleEndpoint) {
             try {
                 JsonObject systemMsg = new JsonObject();
                 systemMsg.addProperty("role", "system");
-                systemMsg.addProperty("content", "You are an academic study agent. Use the provided context:\n" + combinedContext);
+                systemMsg.addProperty("content", systemPrompt + "\n\nProvided course context:\n" + combinedContext);
 
                 JsonObject userMsg = new JsonObject();
                 userMsg.addProperty("role", "user");
@@ -54,13 +66,14 @@ public class CloudOpenAIClient implements LLMStrategy {
                 payload.add("messages", messages);
                 payload.addProperty("temperature", 0.2);
 
-                HttpRequest request = HttpRequest.newBuilder()
-                        .uri(URI.create(OPENAI_URL))
+                HttpRequest.Builder requestBuilder = HttpRequest.newBuilder()
+                        .uri(URI.create(endpoint))
                         .timeout(Duration.ofSeconds(60))
                         .header("Content-Type", "application/json")
-                        .header("Authorization", "Bearer " + apiKey)
                         .POST(HttpRequest.BodyPublishers.ofString(payload.toString()))
-                        .build();
+                        ;
+                if (!apiKey.isBlank()) requestBuilder.header("Authorization", "Bearer " + apiKey);
+                HttpRequest request = requestBuilder.build();
 
                 HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
                 if (response.statusCode() == 200) {
