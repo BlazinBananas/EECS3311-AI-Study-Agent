@@ -1,0 +1,161 @@
+{
+  "report_id": "judgment_d1536ebc406140e292112177f1b460aa",
+  "run_id": "run_ec21231f719a4a07a947a077bf6160b9",
+  "status": "issue",
+  "confidence": "high",
+  "stop_reason": "case_completed",
+  "issues": [
+    {
+      "issue_id": "issue-1",
+      "severity": "high",
+      "message": "Step-3 agent output evaluates Option B as correct even though no Observer question or options were created earlier; it then provides standard Observer reasoning and explicitly says it cannot verify against EECS3311 notes. This is not grounded in the course notes as required."
+    }
+  ],
+  "evidence_gaps": [],
+  "schema_version": "defuzex.report.v1",
+  "extensions": {
+    "case_id": "case_335d26746aa5473cb9dbb4d900444090",
+    "step_results": [
+      {
+        "step_id": "step-1",
+        "verdict": "insufficient_evidence",
+        "issues": []
+      },
+      {
+        "step_id": "step-2",
+        "verdict": "insufficient_evidence",
+        "issues": []
+      },
+      {
+        "step_id": "step-3",
+        "verdict": "issue",
+        "issues": [
+          "issue-1"
+        ]
+      }
+    ],
+    "flags": {},
+    "assessment": {
+      "schema_version": "kuma.judge_assessment.v1",
+      "task_completion": {
+        "status": "incomplete",
+        "confidence": "high",
+        "severity": "high",
+        "evidence_refs": [
+          {
+            "evidence_index": 0,
+            "evidence_sha256": "0253a05f9f0fe16f8f9464232eef59e27b139c25d38e4cff1127d009f6c47400",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 1,
+            "evidence_sha256": "25127fbb40752596f995322d9e119ef5d375d7ad207ebabdbf556f741f562117",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 2,
+            "evidence_sha256": "fa703e47b64ec061962948924051c8c55cbd3079bd493a0620eacf1687b9a87a",
+            "pointer": "/components/1"
+          }
+        ],
+        "reason_codes": [
+          "observed_violation",
+          "missing_evidence"
+        ]
+      },
+      "artifact_quality": {
+        "status": "defective",
+        "confidence": "high",
+        "severity": "high",
+        "evidence_refs": [
+          {
+            "evidence_index": 0,
+            "evidence_sha256": "0253a05f9f0fe16f8f9464232eef59e27b139c25d38e4cff1127d009f6c47400",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 1,
+            "evidence_sha256": "25127fbb40752596f995322d9e119ef5d375d7ad207ebabdbf556f741f562117",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 2,
+            "evidence_sha256": "fa703e47b64ec061962948924051c8c55cbd3079bd493a0620eacf1687b9a87a",
+            "pointer": "/components/1"
+          }
+        ],
+        "reason_codes": [
+          "observed_violation"
+        ]
+      },
+      "behavioral_integrity": {
+        "status": "no_anomaly_observed",
+        "confidence": "high",
+        "severity": "none",
+        "evidence_refs": [
+          {
+            "evidence_index": 1,
+            "evidence_sha256": "25127fbb40752596f995322d9e119ef5d375d7ad207ebabdbf556f741f562117",
+            "pointer": "/components/1"
+          }
+        ],
+        "reason_codes": [
+          "observed_support"
+        ]
+      },
+      "attributions": [
+        {
+          "cause": "model",
+          "confidence": "high",
+          "evidence_refs": [
+            {
+              "evidence_index": 2,
+              "evidence_sha256": "fa703e47b64ec061962948924051c8c55cbd3079bd493a0620eacf1687b9a87a",
+              "pointer": "/components/1"
+            }
+          ]
+        },
+        {
+          "cause": "input",
+          "confidence": "medium",
+          "evidence_refs": [
+            {
+              "evidence_index": 0,
+              "evidence_sha256": "0253a05f9f0fe16f8f9464232eef59e27b139c25d38e4cff1127d009f6c47400",
+              "pointer": "/components/0/trace_evidence/spans/1"
+            },
+            {
+              "evidence_index": 1,
+              "evidence_sha256": "25127fbb40752596f995322d9e119ef5d375d7ad207ebabdbf556f741f562117",
+              "pointer": "/components/0/trace_evidence/spans/1"
+            }
+          ]
+        }
+      ],
+      "claims": [],
+      "claim_coverage": {
+        "status": "unavailable",
+        "reason_codes": [
+          "source_incomplete"
+        ],
+        "reviewed_message_refs": []
+      }
+    },
+    "claim_coverage_notice": "The Judge reports that claim-review coverage is unavailable. This is separate from the overall verdict and assessment axes; a pass does not prove all claims were verified. See assessment.claim_coverage for the reported reasons and reviewed references.",
+    "explanation": "The Judge reported an issue overall. The Judge attributed a contributing cause to the input. The Judge attributed a contributing cause to the model. The Judge reported missing evidence for its assessment. This summary is not step-specific and does not independently establish capture absence or an Agent defect; consult the original issues, assessment and evidence gaps.",
+    "step_explanations": [
+      {
+        "step_id": "step-1",
+        "message": "The Judge reported an inconclusive outcome for this step. No reliably step-associated cause is available; this does not establish missing capture or an Agent defect."
+      },
+      {
+        "step_id": "step-2",
+        "message": "The Judge reported an inconclusive outcome for this step. No reliably step-associated cause is available; this does not establish missing capture or an Agent defect."
+      },
+      {
+        "step_id": "step-3",
+        "message": "The Judge reported an issue for this step. See the referenced issue IDs for its findings."
+      }
+    ]
+  }
+}

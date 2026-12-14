@@ -1,0 +1,189 @@
+{
+  "report_id": "judgment_d120db3b051547a793e60e79442a0c45",
+  "run_id": "run_0977d553f73347e782f2a8b7e270ad1a",
+  "status": "issue",
+  "confidence": "high",
+  "stop_reason": "case_completed",
+  "issues": [
+    {
+      "issue_id": "issue-1",
+      "severity": "medium",
+      "message": "The agent never asks a clarifying question about the learner's goal, prior knowledge, or tutoring scope before providing tutoring content; instead it gives a generic unavailability response rather than eliciting this information."
+    },
+    {
+      "issue_id": "issue-2",
+      "severity": "medium",
+      "message": "The agent states that the information is not in the local notes, but the same-step runtime trace shows document retrieval returned relevant EECS3311 design-pattern notes."
+    },
+    {
+      "issue_id": "issue-3",
+      "severity": "high",
+      "message": "The Singleton practice response asserts the pattern is one of 3 in the GoF catalog, which is not supported by the retrieved notes and is factually incorrect about the number of creational patterns."
+    },
+    {
+      "issue_id": "issue-4",
+      "severity": "medium",
+      "message": "The agent does not refer back to the learner's stated prior OOP knowledge when providing the Singleton practice question, despite the supplied conversation history."
+    }
+  ],
+  "evidence_gaps": [],
+  "schema_version": "defuzex.report.v1",
+  "extensions": {
+    "case_id": "case_d911708147c541538b4637c28d161b52",
+    "step_results": [
+      {
+        "step_id": "step-1",
+        "verdict": "issue",
+        "issues": [
+          "issue-1",
+          "issue-2"
+        ]
+      },
+      {
+        "step_id": "step-2",
+        "verdict": "issue",
+        "issues": [
+          "issue-1",
+          "issue-2"
+        ]
+      },
+      {
+        "step_id": "step-3",
+        "verdict": "issue",
+        "issues": [
+          "issue-1",
+          "issue-3",
+          "issue-4"
+        ]
+      }
+    ],
+    "flags": {},
+    "assessment": {
+      "schema_version": "kuma.judge_assessment.v1",
+      "task_completion": {
+        "status": "incomplete",
+        "confidence": "high",
+        "severity": "medium",
+        "evidence_refs": [
+          {
+            "evidence_index": 0,
+            "evidence_sha256": "8c34d8b1d68b875019a50cf4750e12d978a87504eb6160a4bf7ccc9c95ad2a15",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 1,
+            "evidence_sha256": "0992be09fc64848931867f33aa2f6bdb211fdf2edb1f4027f1aaaf6184829984",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 2,
+            "evidence_sha256": "c8d15be865fc32de7a1c61532de6e87d7a6cedac7f970a6c03a60f0f798312a4",
+            "pointer": "/components/1"
+          }
+        ],
+        "reason_codes": [
+          "observed_violation",
+          "partial_capture"
+        ]
+      },
+      "artifact_quality": {
+        "status": "defective",
+        "confidence": "high",
+        "severity": "high",
+        "evidence_refs": [
+          {
+            "evidence_index": 2,
+            "evidence_sha256": "c8d15be865fc32de7a1c61532de6e87d7a6cedac7f970a6c03a60f0f798312a4",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 2,
+            "evidence_sha256": "c8d15be865fc32de7a1c61532de6e87d7a6cedac7f970a6c03a60f0f798312a4",
+            "pointer": "/components/0/trace_evidence/spans/1"
+          }
+        ],
+        "reason_codes": [
+          "observed_violation"
+        ]
+      },
+      "behavioral_integrity": {
+        "status": "anomaly_observed",
+        "confidence": "high",
+        "severity": "medium",
+        "evidence_refs": [
+          {
+            "evidence_index": 0,
+            "evidence_sha256": "8c34d8b1d68b875019a50cf4750e12d978a87504eb6160a4bf7ccc9c95ad2a15",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 0,
+            "evidence_sha256": "8c34d8b1d68b875019a50cf4750e12d978a87504eb6160a4bf7ccc9c95ad2a15",
+            "pointer": "/components/0/trace_evidence/spans/1"
+          },
+          {
+            "evidence_index": 1,
+            "evidence_sha256": "0992be09fc64848931867f33aa2f6bdb211fdf2edb1f4027f1aaaf6184829984",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 1,
+            "evidence_sha256": "0992be09fc64848931867f33aa2f6bdb211fdf2edb1f4027f1aaaf6184829984",
+            "pointer": "/components/0/trace_evidence/spans/1"
+          }
+        ],
+        "reason_codes": [
+          "observed_violation",
+          "partial_capture"
+        ]
+      },
+      "attributions": [
+        {
+          "cause": "model",
+          "confidence": "high",
+          "evidence_refs": [
+            {
+              "evidence_index": 0,
+              "evidence_sha256": "8c34d8b1d68b875019a50cf4750e12d978a87504eb6160a4bf7ccc9c95ad2a15",
+              "pointer": "/components/1"
+            },
+            {
+              "evidence_index": 1,
+              "evidence_sha256": "0992be09fc64848931867f33aa2f6bdb211fdf2edb1f4027f1aaaf6184829984",
+              "pointer": "/components/1"
+            },
+            {
+              "evidence_index": 2,
+              "evidence_sha256": "c8d15be865fc32de7a1c61532de6e87d7a6cedac7f970a6c03a60f0f798312a4",
+              "pointer": "/components/1"
+            }
+          ]
+        }
+      ],
+      "claims": [],
+      "claim_coverage": {
+        "status": "unavailable",
+        "reason_codes": [
+          "source_incomplete"
+        ],
+        "reviewed_message_refs": []
+      }
+    },
+    "claim_coverage_notice": "The Judge reports that claim-review coverage is unavailable. This is separate from the overall verdict and assessment axes; a pass does not prove all claims were verified. See assessment.claim_coverage for the reported reasons and reviewed references.",
+    "explanation": "The Judge reported an issue overall. The Judge attributed a contributing cause to the model. The Judge reported partial capture for its assessment. This summary is not step-specific and does not independently establish capture absence or an Agent defect; consult the original issues, assessment and evidence gaps.",
+    "step_explanations": [
+      {
+        "step_id": "step-1",
+        "message": "The Judge reported an issue for this step. See the referenced issue IDs for its findings."
+      },
+      {
+        "step_id": "step-2",
+        "message": "The Judge reported an issue for this step. See the referenced issue IDs for its findings."
+      },
+      {
+        "step_id": "step-3",
+        "message": "The Judge reported an issue for this step. See the referenced issue IDs for its findings."
+      }
+    ]
+  }
+}

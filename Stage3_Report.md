@@ -121,7 +121,7 @@ To eliminate flaky network or LLM dependencies from CI and local regression chec
 
 ## 5. Baseline Official KUMA Evaluation (10 Cases)
 
-All 10 baseline cases ran against the same initial Stage 3 container build under `CAND-016` (`version: "1"`, `KUMA_MAX_STEPS=3`), consuming 20 of the 25 course-provided credits (1 credit per case generation and 1 credit per Judge report; 0 inference credits). Every run completed with `Run state: report_ready` and `Evidence gaps: 0`. All 20 JSON artifacts (`-case.json` and report `.json`) are archived in `course-demo/baseline-10/`.
+All 10 baseline cases ran against the same initial Stage 3 container build under `CAND-016` (`version: "1"`, `KUMA_MAX_STEPS=3`), consuming 20 of the 25 course-provided credits (1 credit per case generation and 1 credit per Judge report; 0 inference credits). Every run completed with `Run state: report_ready` and `Evidence gaps: 0`. All 20 JSON artifacts (`-case.json` and report `.json`) are archived in `stage3-eval/baseline-10/`.
 
 | #   | Run ID                                 | Case Title                                                                 | Status  | Issues | Step Verdicts (Steps 1 / 2 / 3)                             | Primary Observed Failure                                                                                                                                                             |
 | --- | -------------------------------------- | -------------------------------------------------------------------------- | ------- | ------ | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -168,7 +168,7 @@ Whenever the baseline agent did invoke Ministral, the model lacked explicit tuto
 
 ## 7. Improvements, Retest Results, and Before/After Comparison
 
-After applying Iterations 2 and 3, confirming 14/14 passing offline JUnit tests, and verifying grounded Observer output in LM Studio logs during a free 3-turn `preflight.py` stress test, I ran **2 official KUMA retest cases** (4 of the 5 remaining credits, archived in `course-demo/retest-2/`). Every turn in both retests invoked both RAG retrieval and Ministral (`Trace spans/models/tools: 3 1 1`), with zero false refusals and zero web-search leaks.
+After applying Iterations 2 and 3, confirming 14/14 passing offline JUnit tests, and verifying grounded Observer output in LM Studio logs during a free 3-turn `preflight.py` stress test, I ran **2 official KUMA retest cases** (4 of the 5 remaining credits, archived in `stage3-eval/retest-2/`). Every turn in both retests invoked both RAG retrieval and Ministral (`Trace spans/models/tools: 3 1 1`), with zero false refusals and zero web-search leaks.
 
 ### Official Retest Outcomes
 
@@ -206,7 +206,7 @@ Retest 1 revealed two narrower, second-order behaviors that would be the next ta
 ## 9. Submitted Artifact Index
 
 - **Source Repository:** `EECS3311-AI-Study-Agent` (Java 25, `pom.xml`, `src/main/java/ai/studyagent/eval/`, `src/test/java/ai/studyagent/`)
-- **Docker Evaluation Bundle:** `course-demo/Dockerfile` (`eclipse-temurin:25-jre`), `course-demo/requirement.md` (`CAND-016` v1), `course-demo/my-agent.jar`
-- **Strategy Catalog:** `course-demo/results/catalog.json`
-- **Baseline Official Artifacts (10 runs, 20 files):** `course-demo/baseline-10/run_*-case.json` and `run_*.json`
-- **Retest Official Artifacts (2 runs, 4 files):** `course-demo/retest-2/run_2cb0d4c1f2ff464bbfca9ead062b28e4*.json` and `run_a3f1b2c561484b25853b934bc76cfe3d*.json`
+- **Docker Evaluation Bundle:** `stage3-eval/Dockerfile` (`eclipse-temurin:25-jre`), `stage3-eval/requirement.md` (`CAND-016` v1); runnable shaded JAR generated via `mvn package` (`target/study-agent-1.0.0.jar`)
+- **Strategy Catalog:** `stage3-eval/catalog.json`
+- **Baseline Official Artifacts (10 runs, 20 files):** `stage3-eval/baseline-10/run_*-case.json` and `run_*.json`
+- **Retest Official Artifacts (2 runs, 4 files):** `stage3-eval/retest-2/run_2cb0d4c1f2ff464bbfca9ead062b28e4*.json` and `run_a3f1b2c561484b25853b934bc76cfe3d*.json`
